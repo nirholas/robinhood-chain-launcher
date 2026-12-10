@@ -1,4 +1,4 @@
-import { encodeFunctionData, keccak256, toHex, type Address } from 'viem'
+import { encodeFunctionData, toHex, type Address, type Hex } from 'viem'
 import type { HoodClient } from 'hoodchain'
 import { noxaLauncherAbi } from './abis.js'
 import { NOXA } from './addresses.js'
@@ -23,6 +23,14 @@ import { explorerTxUrl, explorerTokenUrl } from '../core/explorer.js'
  * reproduces that transaction's calldata byte-for-byte, selector included
  * (`0x686399cb`). See `tests/unit/noxa-calldata.test.ts`.
  */
+/**
+ * Default launch salt: 32 bytes from the platform CSPRNG. The salt picks the
+ * new token's address, so it must not be guessable from the clock or the symbol.
+ */
+export function randomSalt(): Hex {
+  return toHex(globalThis.crypto.getRandomValues(new Uint8Array(32)))
+}
+
 export class NoxaRail implements Rail {
   readonly name = 'noxa' as const
   readonly networks = ['mainnet'] as const
@@ -83,7 +91,7 @@ export class NoxaRail implements Rail {
     const devWallet = client.account?.address
     if (!devWallet) throw new NoSignerError('NoxaRail.plan')
 
-    const salt = input.salt ?? keccak256(toHex(`${input.symbol}:${Date.now()}:${Math.random()}`))
+    const salt = input.salt ?? randomSalt()
 
     const data = encodeFunctionData({
       abi: noxaLauncherAbi,
