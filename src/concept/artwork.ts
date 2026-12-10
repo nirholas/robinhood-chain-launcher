@@ -1,15 +1,17 @@
 /**
- * 3D logo generation on the three.ws public "forge free" lane — hood-
- * launcher's differentiator: every autonomously-launched coin ships with a
- * real 3D-rendered GLB logo, generated on the free NVIDIA NIM (Microsoft
- * TRELLIS) lane, no key/auth/payment required.
+ * 3D logo generation on the three.ws forge free draft lane: every
+ * autonomously-launched coin can ship with a real 3D-rendered GLB logo.
+ * The lane is free of charge but needs a free three.ws account: set
+ * `THREE_WS_API_KEY` (a dashboard API key, https://three.ws/dashboard/api-keys),
+ * sent as `Authorization: Bearer <key>`. Without a key the forge answers 401
+ * `sign_in_required`; supply `logoUri` in the coin config to skip generation.
  *
- * Endpoint shape verified live during this build:
+ * Endpoint shape:
  *   POST https://three.ws/api/forge  { prompt, tier: "draft", path: "image" }
  * returns EITHER a terminal envelope inline (`status:"done"`) or a
  * `job_id` to poll via `GET /api/forge?job=<id>`. The POST can legitimately
- * take 40–90s (it sometimes blocks through the whole generation), so a
- * short client timeout produces false failures — use a generous one.
+ * take 40-90s (it sometimes blocks through the whole generation), so a
+ * short client timeout produces false failures: use a generous one.
  */
 
 const FORGE_BASE = process.env.HOOD_LAUNCHER_FORGE_BASE ?? 'https://three.ws'
@@ -48,15 +50,23 @@ export interface Generate3dLogoResult {
  * plain-image path rather than blocking a launch on a GPU lane hiccup.
  */
 export async function generate3dLogo(prompt: string): Promise<Generate3dLogoResult> {
+  const apiKey = process.env.THREE_WS_API_KEY?.trim()
+  const authHeaders: Record<string, string> = apiKey ? { authorization: `Bearer ${apiKey}` } : {}
   const postRes = await fetchWithTimeout(
     `${FORGE_BASE}/api/forge`,
     {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...authHeaders },
       body: JSON.stringify({ prompt, tier: 'draft', path: 'image' }),
     },
     POST_TIMEOUT_MS,
   )
+  if (postRes.status === 401) {
+    throw new Error(
+      'forge needs a free three.ws account: set THREE_WS_API_KEY to a dashboard API key ' +
+        `(${FORGE_BASE}/dashboard/api-keys), or set logoUri in the coin config to skip 3D logo generation`,
+    )
+  }
   if (!postRes.ok) throw new Error(`forge free lane POST failed: ${postRes.status} ${await postRes.text()}`)
   let envelope = (await postRes.json()) as ForgeEnvelope
 
@@ -66,7 +76,7 @@ export async function generate3dLogo(prompt: string): Promise<Generate3dLogoResu
     await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS))
     const pollRes = await fetchWithTimeout(
       `${FORGE_BASE}/api/forge?job=${encodeURIComponent(envelope.job_id)}`,
-      { method: 'GET' },
+      { method: 'GET', headers: authHeaders },
       30_000,
     )
     if (!pollRes.ok) throw new Error(`forge free lane poll failed: ${pollRes.status}`)
