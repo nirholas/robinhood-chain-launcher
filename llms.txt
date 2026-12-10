@@ -1,8 +1,8 @@
 # robinhood-chain-launcher
 
-> Autonomous coin launcher for Robinhood Chain: concept → 3D logo → deploy on NOXA or Uniswap v3 → announce. CLI, HTTP API, and an autonomous agent.
+> hood-launcher is a TypeScript CLI, HTTP API and scheduler that launches a new ERC-20 coin on Robinhood Chain (chain ID 4663) through NOXA, The Odyssey, or its own Uniswap v3 contracts, with hard spend caps and a kill switch. The GitHub repo is robinhood-chain-launcher; the npm package is hood-launcher (bins hood-launch and hood-auto).
 
-robinhood-chain-launcher is an open-source repository by nirholas, part of the three.ws ecosystem.
+hood-launcher runs one pipeline (concept, safety screen, ticker check, optional 3D logo, preflight, deploy) behind a CLI, a scheduler and an HTTP API. A live launch is a real irreversible transaction and needs LIVE=1 plus ACKNOWLEDGE_LAUNCH_RESPONSIBILITY=1; dry runs send nothing. License: proprietary, all rights reserved.
 
 ## Docs
 
@@ -10,19 +10,27 @@ robinhood-chain-launcher is an open-source repository by nirholas, part of the t
 - [What it does](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#what-it-does)
 - [Install](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#install)
 - [Quickstart](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#quickstart)
-- [Rails](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#rails)
+- [Rails](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#rails): noxa, odyssey (instant, bonding) and direct
 - [Concept engine](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#concept-engine)
 - [Autonomous mode](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#autonomous-mode)
 - [HTTP API](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#http-api)
 - [Safety](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#safety)
+- [FAQ](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/README.md#faq)
 - [AGENTS.md](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/AGENTS.md): guidance for coding agents
 - [Full text for LLMs](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/llms-full.txt): the README inlined
+
+## Site
+
+- [Home](https://nirholas.github.io/robinhood-chain-launcher/)
+- [Rails](https://nirholas.github.io/robinhood-chain-launcher/rails.html)
+- [Autonomous mode](https://nirholas.github.io/robinhood-chain-launcher/autonomous.html)
+- [Safety](https://nirholas.github.io/robinhood-chain-launcher/safety.html)
 
 ## Project
 
 - [Source](https://github.com/nirholas/robinhood-chain-launcher)
+- [npm package](https://www.npmjs.com/package/hood-launcher)
 - [Issues](https://github.com/nirholas/robinhood-chain-launcher/issues)
 - [Discussions](https://github.com/nirholas/robinhood-chain-launcher/discussions)
-- [Homepage](https://nirholas.github.io/robinhood-chain-launcher/)
 - [three.ws](https://three.ws): the platform this is part of
 - [All repositories by nirholas](https://github.com/nirholas/nirholas#readme)

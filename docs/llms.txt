@@ -1,0 +1,14 @@
+# hood-launcher
+
+> hood-launcher is a TypeScript CLI, HTTP API and scheduler that launches a new ERC-20 coin on Robinhood Chain (chain ID 4663) through NOXA, The Odyssey, or its own Uniswap v3 contracts, with hard spend caps and a kill switch.
+
+Site pages (each is plain HTML):
+
+- [Home](https://nirholas.github.io/robinhood-chain-launcher/): what it is, quickstart, rails summary, FAQ
+- [Rails](https://nirholas.github.io/robinhood-chain-launcher/rails.html): noxa, The Odyssey and direct, with the transaction each calldata builder is proven against
+- [Autonomous mode](https://nirholas.github.io/robinhood-chain-launcher/autonomous.html): the watch, propose, approve, execute loop and its hard caps
+- [Safety](https://nirholas.github.io/robinhood-chain-launcher/safety.html): operator responsibility, no-impersonation policy, caps, kill switch
+
+Source and full README: https://github.com/nirholas/robinhood-chain-launcher
+Agent guidance: https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/AGENTS.md
+npm package: https://www.npmjs.com/package/hood-launcher

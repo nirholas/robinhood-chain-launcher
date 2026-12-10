@@ -21,6 +21,7 @@ Set these in the user's own shell, never in chat. Defaults are safe: testnet, dr
 - `LIVE=1`: allows real funded transactions. Unset means dry run and preflight only.
 - `ACKNOWLEDGE_LAUNCH_RESPONSIBILITY=1`: the operator accepts responsibility for live launches.
 - `MAX_LAUNCHES_PER_DAY` (default 3) and `MAX_SEED_USDG` (default 50): hard caps.
+- `THREE_WS_API_KEY`: a free three.ws dashboard API key, needed for 3D logo generation when `coin.json` has no `logoUri`. Without it the forge answers 401 and the run stops.
 - Optional concept engine keys: `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, `CONCEPT_LLM_PROVIDER`, `CONCEPT_LLM_MODEL`.
 - `HOOD_LAUNCHER_DATA_DIR`: ledger, proposals and the KILL sentinel (default `.hood-launcher`).
 

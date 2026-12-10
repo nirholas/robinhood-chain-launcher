@@ -1,7 +1,7 @@
 {
   "name": "hood-launcher",
   "version": "0.1.0",
-  "description": "Autonomous coin launcher for Robinhood Chain (chain ID 4663): concept → 3D logo → deploy on NOXA or a direct Uniswap v3 rail → announce. CLI, HTTP API, and an autonomous agent, sharing one core.",
+  "description": "Autonomous coin launcher for Robinhood Chain (chain ID 4663): concept, 3D logo and deploy on NOXA, The Odyssey or a direct Uniswap v3 rail. CLI (hood-launch, hood-auto), HTTP API and scheduler sharing one core, with spend caps and a kill switch.",
   "keywords": [
     "robinhood",
     "robinhood-chain",
@@ -12,7 +12,13 @@
     "uniswap",
     "viem",
     "3d-logo",
-    "autonomous-agent"
+    "autonomous-agent",
+    "the-odyssey",
+    "uniswap-v3",
+    "erc20",
+    "cli",
+    "ai-agents",
+    "typescript"
   ],
   "license": "SEE LICENSE IN LICENSE",
   "author": "nirholas (https://x.com/nichxbt)",

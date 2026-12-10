@@ -1,13 +1,13 @@
-# hood-launcher
+# hood-launcher: autonomous coin launcher for Robinhood Chain
 
 <!-- three.ws:badges -->
 [![GitHub stars](https://img.shields.io/github/stars/nirholas/robinhood-chain-launcher?style=flat&logo=github)](https://github.com/nirholas/robinhood-chain-launcher/stargazers) [![Last commit](https://img.shields.io/github/last-commit/nirholas/robinhood-chain-launcher?style=flat)](https://github.com/nirholas/robinhood-chain-launcher/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/robinhood-chain-launcher/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/robinhood-chain-launcher/blob/HEAD/AGENTS.md)
 <!-- /three.ws:badges -->
 
  
-**An autonomous coin launcher for [Robinhood Chain](https://docs.robinhood.com/chain/) (chain ID 4663).**
-Concept → 3D logo → deploy on a real launchpad or a clean-room Uniswap v3 rail → announce.
-The pump.fun-launcher playbook, ported to chain 4663 — nothing like it existed there before this.
+**hood-launcher is a TypeScript CLI, HTTP API and scheduler that launches a new ERC-20 coin on [Robinhood Chain](https://docs.robinhood.com/chain/) (chain ID 4663) through NOXA, The Odyssey, or its own Uniswap v3 contracts, with hard spend caps and a kill switch.**
+The GitHub repo is `robinhood-chain-launcher`; the npm package is `hood-launcher` and installs two commands, `hood-launch` and `hood-auto`.
+Pipeline: concept → 3D logo → deploy.
 
 > **This tool creates real, tradeable, irreversible on-chain assets.** Read [Safety](#safety) before
 > running it against mainnet with `LIVE=1`. Every launch spends real funds and creates a coin that
@@ -19,10 +19,11 @@ The pump.fun-launcher playbook, ported to chain 4663 — nothing like it existed
    LLM-generated from a theme/trending narrative (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, your
    choice, no proxy of ours). Every concept passes a two-layer safety screen (a deterministic
    trademark/impersonation denylist, plus an LLM judgment call when a key is configured) and an
-   on-chain ticker uniqueness check before anything is spent.
-2. **3D logo** — every hood-launcher coin ships with a real 3D-rendered GLB logo, generated for
-   free on the [three.ws](https://three.ws) public forge lane (no key, no account). Supply your
-   own image/IPFS URI instead if you'd rather skip generation entirely.
+   on-chain ticker uniqueness check (Blockscout token search; skipped with a warning when Blockscout does not answer) before anything is spent.
+2. **3D logo**: a coin without a `logoUri` gets a 3D-rendered GLB logo, generated on the free
+   draft lane of the [three.ws](https://three.ws) forge. The lane costs nothing but needs a free
+   three.ws account: put a dashboard API key in `THREE_WS_API_KEY`. Supply your own image/IPFS
+   URI as `logoUri` instead to skip generation entirely.
 3. **Launch rails** — three independent ways to get a token on-chain (see [Rails](#rails)).
 4. **Autonomous mode** — a scheduler that watches trending crypto narratives, proposes a launch,
    and only executes past hard caps and an approval gate (see [Autonomous mode](#autonomous-mode)).
@@ -31,19 +32,32 @@ The pump.fun-launcher playbook, ported to chain 4663 — nothing like it existed
 
 Docs: **https://nirholas.github.io/robinhood-chain-launcher/**
 
+### What it does not do
+
+- It does not trade, buy or sell coins after launch, and it does not market them. The only post-launch step is the optional initial buy inside the launch transaction.
+- It does not launch on The Odyssey's reflection or legacy factories (see [Rails shipped vs excluded](#rails-shipped-vs-excluded)).
+- It does not use the testnet for NOXA or The Odyssey: those exist on mainnet only.
+- It does not send a transaction unless `LIVE=1` and `ACKNOWLEDGE_LAUNCH_RESPONSIBILITY=1` are both set, and no override exists for the caps.
+
 ## Install
 
 ```bash
 npm install hood-launcher
+npx -y -p hood-launcher hood-launch rails    # which rails are ready on the configured network
 ```
 
-Node ≥ 20. Until the package is on npm, install from a checkout: `npm i ../hood-launcher`.
+Requires Node 22.20+ or 24.5+ (the `engines` range in `package.json`).
+
+The npm release is 0.1.0, published 2026-07-14. It predates the fixes on `main` (CSPRNG NOXA salt,
+bearer-token HTTP API, `.env` loading, `THREE_WS_API_KEY`). For anything that can spend funds,
+run from a clone of this repository (Quickstart below).
 
 ## Quickstart
 
 ```bash
-cp .env.example .env
-# fill in ROBINHOOD_CHAIN_NETWORK=testnet and (optionally) an OPENAI_API_KEY/ANTHROPIC_API_KEY
+cp .env.example .env     # the CLIs and the API server read .env from the working directory
+# fill in ROBINHOOD_CHAIN_NETWORK=testnet, THREE_WS_API_KEY (3D logo) and optionally an OPENAI_API_KEY/ANTHROPIC_API_KEY
+# real environment variables win over .env
 
 npm install
 npm run build
@@ -135,7 +149,9 @@ console.log(result.input.name, result.input.symbol, result.input.logoUri)
   deterministic layer, which is intentionally short and word-boundary-matched (not fuzzy/substring
   matching — that class of matching reliably false-positives on unrelated real words).
 - **Artwork**: `logoUri` supplied → used verbatim, zero cost. Omitted → a 3D logo GLB is generated
-  on the three.ws free forge lane (`POST https://three.ws/api/forge`, no key).
+  on the three.ws forge free draft lane (`POST https://three.ws/api/forge`, sent with
+  `Authorization: Bearer $THREE_WS_API_KEY`). Without a key the forge answers 401 and the launch
+  stops with an error telling you to set the key or supply `logoUri`.
 
 ## Autonomous mode
 
@@ -183,7 +199,7 @@ is mandatory and the server refuses to start without it. The server binds to loo
 
 - **Operator responsibility.** You are responsible for every coin you launch with this tool,
   autonomously or manually. hood-launcher enforces a no-impersonation policy and hard spend caps,
-  but it cannot make the underlying decision to launch a good-faith responsible for you.
+  but it cannot decide for you whether a launch is made in good faith.
 - **No-impersonation policy**, enforced two ways: a deterministic denylist (`src/concept/
   denylist.ts`, always on, zero cost) and an LLM safety screen (`src/concept/screen.ts`, runs when
   an LLM key is configured). Neither is a substitute for operator judgment — read what gets
@@ -214,8 +230,12 @@ campaign; see `robinhood/robinhood-chain-sdk`'s live test suite for the identica
 key there, export it, then:
 
 ```bash
-ROBINHOOD_CHAIN_PRIVATE_KEY=0x.. LIVE=1 ACKNOWLEDGE_LAUNCH_RESPONSIBILITY=1 npm run test:live
+# testnet launch on the direct rail (the only rail that exists on 46630)
+ROBINHOOD_CHAIN_NETWORK=testnet ROBINHOOD_CHAIN_PRIVATE_KEY=0x.. LIVE=1 ACKNOWLEDGE_LAUNCH_RESPONSIBILITY=1 \
+  node dist/cli.js create --config examples/coin.direct.json --rail direct
 ```
+
+`npm run test:live` is read-only: it queries the chain, Blockscout and the news digest and sends no transaction.
 
 **Mainnet execution is gated behind `LIVE=1` + funding and was never performed during this
 build** — a mainnet token launch is an outward-facing, irreversible act; that call belongs to the
@@ -246,6 +266,44 @@ bin/           hood-launch.ts (CLI), hood-auto.ts (scheduler CLI)
 contracts/     HoodToken.sol, HoodLPLocker.sol + compiled artifacts (ABI + bytecode + verification input)
 tests/         unit/ (network-free, calldata proofs) + live/ (real chain/API calls)
 ```
+
+## FAQ
+
+### What is hood-launcher?
+
+A TypeScript package for operators who launch coins on Robinhood Chain (chain ID 4663). It runs one pipeline (concept, safety screen, ticker uniqueness check, 3D logo, preflight, deploy) behind three interfaces: the `hood-launch` CLI, the `hood-auto` scheduler, and an HTTP API. The repo is `robinhood-chain-launcher`; the npm package is `hood-launcher`.
+
+### Which launch rails does it support?
+
+`noxa` (one `launchToken` call on NOXA, mainnet only), `odyssey` with the `instant` or `bonding` variant (The Odyssey's factories, mainnet only), and `direct` (its own OpenZeppelin v5 ERC-20 plus a Uniswap v3 pool, mainnet and testnet). `hood-launch rails` prints whether each is ready on the configured network, with its protocol fee and any blockers.
+
+### Does a dry run spend anything?
+
+No. `hood-launch preflight`, `hood-launch create --dry-run` and `hood-auto tick` run the whole pipeline up to a read-only rail preflight and send no transaction. A real launch needs `LIVE=1`, `ACKNOWLEDGE_LAUNCH_RESPONSIBILITY=1` and a funded `ROBINHOOD_CHAIN_PRIVATE_KEY`. Without `ROBINHOOD_CHAIN_NETWORK=mainnet` everything targets testnet 46630.
+
+### Which keys and accounts do I need?
+
+None for `rails` and for dry runs with a `logoUri` in the coin config. A free three.ws account API key in `THREE_WS_API_KEY` is needed when the config has no `logoUri`, because the 3D logo forge answers 401 without it. `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is only needed to generate a concept from `--theme` or to run the LLM safety screen; a fully specified coin config runs with the deterministic denylist alone. The private key is only read for live launches.
+
+### What limits how much it can launch or spend?
+
+`MAX_LAUNCHES_PER_DAY` (default 3, counted over a rolling 24 hours in `.hood-launcher/launches.jsonl`) and `MAX_SEED_USDG` (default 50, checked against a live Uniswap v3 WETH to USDG quote on mainnet) are hard caps that throw `CapExceededError`. A kill switch (SIGINT, SIGTERM, a `KILL` file in the data directory, or `POST /kill`) stops all further launches until the process restarts.
+
+### Can it run unattended?
+
+`hood-auto loop --interval-minutes 60` polls the three.ws crypto news digest, builds a concept from the strongest unproposed narrative and runs it through preflight. A proposal only executes after `hood-auto approve <id>` (or `AUTO_APPROVE=1`), and still only broadcasts with `LIVE=1`.
+
+### How do I run the HTTP API?
+
+`npm run api` from a clone (default `PORT=8787`, `HOST=127.0.0.1`), or the Docker image, which runs `dist/api-server.js` on `0.0.0.0`. Set `HOOD_API_TOKEN` and send `Authorization: Bearer $HOOD_API_TOKEN` on every route except `GET /health`. With `LIVE=1` the server refuses to start without the token.
+
+### Why are some Odyssey factories not supported?
+
+The reflection and legacy factories are excluded because their create calls could not be reproduced byte for byte from real transactions without guessing a signature scheme or an unexplained parameter. See [Rails shipped vs excluded](#rails-shipped-vs-excluded).
+
+### Is the npm package the same as this repository?
+
+Same name lineage, different point in time. npm `hood-launcher` 0.1.0 was published on 2026-07-14, before the CSPRNG salt fix, the HTTP API bearer token, `.env` loading and `THREE_WS_API_KEY` landed on `main`. Use a clone of `main` for live launches.
 
 ## License
 
