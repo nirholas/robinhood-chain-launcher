@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import '../src/core/load-env.js'
 import { parseArgs } from 'node:util'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

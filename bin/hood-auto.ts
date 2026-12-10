@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import '../src/core/load-env.js'
 import { resolve } from 'node:path'
 import { loadOperatorConfig } from '../src/core/config.js'
 import { HoodLauncher } from '../src/core/launcher.js'

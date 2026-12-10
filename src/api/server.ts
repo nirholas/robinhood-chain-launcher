@@ -1,3 +1,4 @@
+import '../core/load-env.js'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { resolve } from 'node:path'
 import { loadOperatorConfig, launchConfigSchema } from '../core/config.js'

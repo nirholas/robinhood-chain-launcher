@@ -28,7 +28,9 @@
   "engines": {
     "node": "^22.20.0 || >=24.5.0"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/core/load-env.ts"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
