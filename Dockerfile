@@ -37,6 +37,7 @@ RUN mkdir -p /app/.hood-launcher && chown -R hood:hood /app
 USER hood
 
 ENV PORT=8787
+ENV HOST=0.0.0.0
 ENV HOOD_LAUNCHER_DATA_DIR=/app/.hood-launcher
 EXPOSE 8787
 

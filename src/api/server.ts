@@ -7,11 +7,14 @@ import { ProposalStore } from '../auto/proposals.js'
 import { ALL_RAILS, createRail } from '../rails/index.js'
 import { clientFromOperatorConfig } from '../core/config.js'
 import { HoodLauncherError } from '../errors.js'
+import { isBearerAuthorized, resolveListenPolicy } from './auth.js'
 
 const dataDir = process.env.HOOD_LAUNCHER_DATA_DIR ?? resolve(process.cwd(), '.hood-launcher')
 const port = Number(process.env.PORT ?? 8787)
 
 const operatorConfig = loadOperatorConfig()
+const apiToken = process.env.HOOD_API_TOKEN ?? ''
+const { host } = resolveListenPolicy(process.env, operatorConfig.live)
 const autoConfig = loadAutoConfig()
 const launcher = new HoodLauncher(operatorConfig, dataDir)
 const proposals = new ProposalStore(dataDir)
@@ -42,6 +45,10 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
  *   POST /auto/approve/:id            approve + (if LIVE=1) execute a proposal
  *   POST /auto/reject/:id
  *   POST /kill                        engage the kill switch immediately
+ *
+ * Every route except GET /health needs `Authorization: Bearer $HOOD_API_TOKEN`
+ * when the token is set, and the token is mandatory with LIVE=1. The server
+ * listens on 127.0.0.1 unless HOST says otherwise.
  */
 const server = createServer(async (req, res) => {
   try {
@@ -55,6 +62,11 @@ const server = createServer(async (req, res) => {
         live: operatorConfig.live,
         killed: launcher.killSwitch.isEngaged(),
       })
+    }
+
+    if (apiToken && !isBearerAuthorized(req.headers.authorization, apiToken)) {
+      res.setHeader('www-authenticate', 'Bearer')
+      return send(res, 401, { error: 'unauthorized' })
     }
 
     if (req.method === 'GET' && path === '/rails') {
@@ -116,6 +128,6 @@ const server = createServer(async (req, res) => {
   }
 })
 
-server.listen(port, () => {
-  console.log(`hood-launcher API listening on :${port} (network=${operatorConfig.network} live=${operatorConfig.live})`)
+server.listen(port, host, () => {
+  console.log(`hood-launcher API listening on ${host}:${port} (network=${operatorConfig.network} live=${operatorConfig.live})`)
 })

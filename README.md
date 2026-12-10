@@ -166,8 +166,13 @@ gates.
 ## HTTP API
 
 ```bash
-npm run api   # PORT=8787 by default
+npm run api   # PORT=8787, HOST=127.0.0.1 by default
 ```
+
+The API can launch coins with the operator key, so it authenticates callers. Set `HOOD_API_TOKEN` and
+send `Authorization: Bearer $HOOD_API_TOKEN` on every route except `GET /health`. With `LIVE=1` the token
+is mandatory and the server refuses to start without it. The server binds to loopback unless `HOST` is set
+(the Docker image sets `HOST=0.0.0.0`).
 
 `GET /health` · `GET /rails` · `POST /launch` · `GET /auto/pending` · `POST /auto/tick` ·
 `POST /auto/approve/:id` · `POST /auto/reject/:id` · `POST /kill`
