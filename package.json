@@ -74,18 +74,18 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
-    "hoodchain": "^0.1.0",
-    "viem": "^2.55.0",
+    "hoodchain": "^0.1.1",
+    "viem": "^2.58.10",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@openzeppelin/contracts": "^5.1.0",
     "@types/node": "^24.0.0",
-    "solc": "^0.8.28",
+    "solc": "^0.9.0",
     "tsup": "^9.0.0",
-    "tsx": "^4.19.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.0",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "tmp@<0.2.6": "^0.2.6",
